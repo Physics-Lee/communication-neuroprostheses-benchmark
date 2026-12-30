@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evaluation protocol 1.0.0-rc1 · Communication Neuroprostheses Benchmark</title><style>body{font:17px/1.65 system-ui;color:#193340;max-width:820px;margin:4em auto;padding:0 5%}a{color:#00695f}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}h1{line-height:1.2}</style><a href="index.html">← Benchmark</a> · <a href="explorer.html">Trial explorer</a><h1>Evaluation protocol 1.0.0-rc1</h1><pre><strong>Units and eligibility</strong>
+
+Use trial_uid for joins and evaluation_order for temporal order. Trial identities, dates, prefix ranks, membership, role and budget come from the release index. Never infer them from input filenames or participant metadata. Original paper roles support visualization. Evaluation uses chronological splits_v1.1. The scorer accepts only eligible large-vocabulary test rows. A row from the same participant on another task is not an independent participant.
+
+<strong>Track 2 — cross-day generalization</strong>
+
+A model fits historical days, uses the single validation day for model selection, then predicts later test days. Each test day starts independently from the same historical checkpoint. For Card, 1,068 small-vocabulary fit examples are part of the historical training protocol. They are absent from scoring and Track 3.
+
+| Arm | Budget | Allowed observations | Scored trials per test day |
+|---|---:|---|---|
+| 2a_frozen_full | 0 | Frozen training statistics and weights | All eligible trials |
+| 2a_frozen_matched | 0 | Same frozen model | Suffix after B |
+| 2b_unsupervised_matched | 0 | Unlabeled running statistics updated after prediction | Same suffix |
+| 2c_sup_5_matched | 5 | First five labeled trials and causal unlabeled updates | Same suffix |
+| 2c_sup_10_matched | 10 | First ten labeled trials and causal unlabeled updates | Same suffix when B ≥ 10 |
+| 2c_sup_20_matched | 20 | First twenty labeled trials and causal unlabeled updates | Same suffix when B ≥ 20 |
+
+B is 10 for d, 5 for f and 20 otherwise. Rank is zero-based. The scored suffix starts at rank B even when calibration uses fewer than B labels. The baseline updates only its test-day projection during supervised calibration. Never rank full-day results against matched results. The frozen baseline uses the last fit day&#x27;s projection and statistics.
+
+<strong>Track 3 — cross-participant transfer</strong>
+
+Targets a, b and c have distinct participants. For a the ordered sources A and B are b and c. For b they are a and c. For c they are a and b. Arms scratch, A, B and A+B indicate no source, first, second or both. The released seed 11 results cover scratch and A+B. Hold out the final eligible source day for source validation. The target budget is the first 30, 90 or 300 eligible past trials in track3_past_rank order. These prefixes are nested. Target validation and target test labels are forbidden. Score the full eligible target test days with causal trial updates. Disclose external neural data, text, language models, checkpoints, model selection and tuning. Keep externally augmented methods separate from fixed-decoder baselines.
+
+<strong>What causality means</strong>
+
+Historical fits precede the target test day. Unsupervised trial adaptation must predict before updating state and must never use later trials. A complete current trial is available to the offline decoder. The baseline uses symmetric smoothing and temporal windows. No frame-level streaming claim follows. The Track 2 runner probes changes to future inputs on the first test day. A static prediction file alone cannot verify adherence. For a verified leaderboard, review executable training and inference code and rerun it with isolated inputs. A repeated prompt is reported separately from an overlapping trial ID. The chronological benchmark permits such repetitions.
+
+<strong>Metrics</strong>
+
+All errors are percentages. CTC collapse merges adjacent repeated labels before removing blank 0. Greedy speech reports phoneme label error (PER) with the frozen label order, including the historical boundary label. Character token error uses raw class IDs. Text WER uses word tokens. Text CER uses normalized characters including inter-word spaces for handwriting and typing. A prediction string cannot recover PER.
+
+Speech WER keeps ASCII letters and apostrophes, replaces other symbols including digits with spaces, uppercases and removes standalone apostrophes. Character profiles first expand &gt; to space and ~ to period and remove #. They then retain ASCII letters and apostrophes with whitespace collapsed. CER uses lowercase. Empty hypotheses are valid. A day with zero reference units cannot be scored.
+
+For each day divide summed Levenshtein edits by summed reference units. The primary value is the arithmetic mean of daily percentages. Report sample SD across days (zero for a single day), pooled percentage from all edits and reference units, and daily percentages. The paired comparison resamples matched days with replacement 10,000 times at seed 11 and reports the percentile 95% interval for current minus baseline in percentage points. With few days it is descriptive. Do not pool modalities or interpret day SD as between-seed uncertainty. No cross-modality ranking is supplied.
+
+The new scorer retains full precision. Historical speech WER rounded days to three decimals before computing the mean and sample SD. Replay applies that rounding only during the historical comparison. Character WER is checked at four decimals. The repository has no verified common timing denominator for correct WPM.</pre></html>

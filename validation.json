@@ -1,0 +1,82 @@
+{
+  "counts": {
+    "union": 28075,
+    "evaluation": 27925,
+    "explorer": 26874,
+    "shared": 26724
+  },
+  "legacy_exact": true,
+  "full_file_hashes": false,
+  "splits": {
+    "a": {
+      "fit": 6920,
+      "val": 440,
+      "test": 2320,
+      "matched_suffix": 2220,
+      "prefix": 100,
+      "neural_checked": 9680,
+      "padded_trials": 0,
+      "repeated_test_prompts": 5
+    },
+    "b": {
+      "fit": 8662,
+      "val": 129,
+      "test": 707,
+      "matched_suffix": 607,
+      "prefix": 100,
+      "neural_checked": 9498,
+      "padded_trials": 0,
+      "repeated_test_prompts": 131
+    },
+    "c": {
+      "fit": 1826,
+      "val": 80,
+      "test": 578,
+      "matched_suffix": 538,
+      "prefix": 40,
+      "neural_checked": 2484,
+      "padded_trials": 833,
+      "repeated_test_prompts": 96
+    },
+    "d": {
+      "fit": 509,
+      "val": 70,
+      "test": 58,
+      "matched_suffix": 38,
+      "prefix": 20,
+      "neural_checked": 637,
+      "padded_trials": 0,
+      "repeated_test_prompts": 0
+    },
+    "e": {
+      "fit": 1036,
+      "val": 60,
+      "test": 219,
+      "matched_suffix": 139,
+      "prefix": 80,
+      "neural_checked": 1315,
+      "padded_trials": 0,
+      "repeated_test_prompts": 0
+    },
+    "f": {
+      "fit": 402,
+      "val": 65,
+      "test": 79,
+      "matched_suffix": 69,
+      "prefix": 10,
+      "neural_checked": 546,
+      "padded_trials": 0,
+      "repeated_test_prompts": 1
+    },
+    "g": {
+      "fit": 418,
+      "val": 108,
+      "test": 274,
+      "matched_suffix": 234,
+      "prefix": 40,
+      "neural_checked": 800,
+      "padded_trials": 0,
+      "repeated_test_prompts": 12
+    }
+  }
+}

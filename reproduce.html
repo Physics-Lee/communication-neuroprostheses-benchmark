@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reproducibility guide · Communication Neuroprostheses Benchmark</title><style>body{font:17px/1.65 system-ui;color:#193340;max-width:820px;margin:4em auto;padding:0 5%}a{color:#00695f}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}h1{line-height:1.2}</style><a href="index.html">← Benchmark</a> · <a href="explorer.html">Trial explorer</a><h1>Reproducibility guide</h1><pre><strong>Installation and paths</strong>
+
+Use an editable source checkout. Python 3.11 or 3.12 with NumPy, h5py and PyYAML is sufficient for core scoring. Install the optional fast extra for accelerated edit distance. Training or the forward test needs PyTorch. SmolLM2 rescoring requires transformers, accelerate and a compatible CUDA environment. See tested environments. The local release does not bundle neural files, models, checkpoints or a speech decoder executable.
+
+Copy configs/default.yaml to configs/local.yaml when moving the checkout. Precedence from low to high is defaults, user YAML, environment variables prefixed CNP_, then command overrides. Values resolve against the repository root. Use absolute paths on other machines. The Linux binary path is interpreted inside Linux or WSL. Run the wrapper to apply CLI overrides before importing individual commands.
+
+```bash
+python -m benchmark --config configs/local.yaml config
+python -m benchmark --set canonical_h5=/data/canonical_h5 validate --neural
+python -m benchmark --set data_source=legacy --set repro=/data/archive --set exports=/data/exports validate --neural
+python -m benchmark config --verify
+python -m benchmark config --verify --binary
+```
+
+| Key | Required for |
+|---|---|
+| data_source | canonical by default. Set legacy to read the original session files explicitly. |
+| canonical_h5 | Directory containing the seven files and canonical_h5_manifest.json |
+| repro | Legacy reading or conversion of 114 original processed sessions in studies under the reproduction root |
+| exports | Legacy reading or conversion of 14 supplemental processed sessions, three Card and eleven Fan |
+| review | One-time migration and historical split verification |
+| archive | v1.2 replay and decoder spot checks |
+| lm, words, lexicon | Shared 5-gram KenLM binary, character vocabulary and phoneme lexicon |
+| phoneme_bin | Linux ctc_phoneme_kenlm executable |
+| smollm2 | Local SmolLM2-1.7B directory for optional rescoring |
+| output | New training results, default runs |
+
+<strong>Neural inputs</strong>
+
+The default path is `canonical_h5/` in this checkout. Use the tracked manifest to identify the seven files by name, size and SHA256. Store the same manifest beside the files if using another directory. Neural reads require the requested split only. The full hash audit expects all seven. The benchmark loads split roles and trial order from metadata/trials.tsv. Training applies its own normalization to the unnormalized canonical arrays.
+
+Set `CNP_DATA_SOURCE=legacy` or pass `--set data_source=legacy` before a command to read the 128 original session files. This is independent of `validate --legacy`, which checks the historical TSV only. No silent fallback occurs. Passing an explicit canonical_h5_dir to load_dataset selects that directory even in legacy mode. Use `python -m benchmark validate --hashes` for file integrity. The separate config verification command covers model, dictionary and metadata assets.
+
+To rebuild from the original session exports, use a fresh destination with `python -m benchmark export_h5 --out runs/rebuilt --verify`. To compare existing files with the original sessions without writing, use `python -m benchmark export_h5 --verify-only`. An export includes a timestamp, so an equivalent rebuild can have a different file hash. Keep the release manifest until you intend to publish a new file set. Raw Dryad files alone are insufficient for conversion.
+
+<strong>Checks and rebuilding</strong>
+
+1. Run python -m benchmark smoke_test and python -m unittest discover -s tests for data-free checks.
+2. Run python -m benchmark validate for membership and temporal splits. Add --neural for one eligible trial per available day, --full to stream every eligible trial or --hashes to rehash all processed files. Add --legacy to compare every v1.1 evaluation row in order, including original eligibility and role columns.
+3. Run python -m benchmark check_model for a CPU forward pass per split with initialized UnifiedGRU weights. This is an integration test.
+4. Run python -m benchmark regression --text-only to replay all saved predictions. Omit --text-only to also replay all 57 saved CTC outputs, check trial IDs and target sequences and record greedy differences. The output is leaderboard/results.json and reports/logit_replay.json. Use python -m website.build_index to regenerate the dashboard.
+5. Run python -m benchmark check_decoders for real single-trial checks on a, d and g. On Windows, WSL must be able to read the checkout and temporary directory under mounted drive paths. Linux needs python3, NumPy, h5py and the kenlm Python bindings. The phoneme backend requires the specified compiled executable. The character backend reads HDF5 directly and adapts blank order only inside the trie decoder.
+6. Run python -m website.build_benchmark_html to regenerate the explorer. The embedded metadata and decompressed sentence payload must match both pre-migration SHA-256 values.
+
+The one-way importer python -m benchmark prepare_data regenerates metadata and the registry from frozen split tables, explorer tables and processed HDF5 files. Use it only to rebuild those release artifacts. It reads about 28.5 GB and records every file digest. During normal use the master table and manifest are sufficient for selection and text scoring. For release changes, independently review input hashes, diffs and score changes before updating the release locks. Do not overwrite historical results.
+
+<strong>Optional training</strong>
+
+```bash
+python -m benchmark run_track2 --splits a,b,c,d,e,f,g --seed 11
+python -m benchmark run_track3 --mode stage1 --seed 11
+```
+
+Training is separate from replay. Set a fresh output directory for each run. Stage 1 builds dual-source checkpoints and evaluates scratch and dual-source budgets. Full mode adds the single-source ablations. To export a new submission use the contract. The legacy speech decoding and SmolLM2 runners operate on newly generated arm directories and write auxiliary files there. Do not point them at the frozen archive.
+
+<strong>Boundaries of this release</strong>
+
+Version 1.0.0-rc1 describes the public-facing contract in this local working copy. The historical v1.2 label describes the experimental recipe. Retain these separately when comparing artifacts. Only metadata and code are in the checkout. External weights are identified by content hash. This site provides the viewer and summary results. Reproduction commands require a separate source checkout and the indicated assets.</pre></html>
